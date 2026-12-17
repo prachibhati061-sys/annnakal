@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="hi"><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ovrix Manufacturing</title>
+<style>body{font-family:Arial;margin:0;background:#f4f6fb}header{background:#111827;color:#fff;padding:18px}h1{margin:0;font-size:24px}.box{background:#fff;margin:12px;padding:14px;border-radius:14px}input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ddd;box-sizing:border-box}button{background:#2563eb;color:#fff;border:0;font-weight:bold}.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.quick button{background:#eef2ff;color:#111}table{width:100%;font-size:13px;border-collapse:collapse}td,th{border-bottom:1px solid #eee;padding:7px;text-align:left}.total{font-size:18px;font-weight:bold}</style></head>
+<body><header><h1>Ovrix</h1><div>T-Shirt Manufacturing App</div></header>
+
+<div class="box"><b>Shortcut</b><div class="quick">
+<button onclick="setWorker('Lalu Bhaiya')">Lalu Bhaiya</button>
+<button onclick="setWorker('Sanjay Bhaiya')">Sanjay Bhaiya</button>
+<button onclick="setType('Cutting')">Cutting Entry</button>
+<button onclick="setType('Overlock')">Overlock Entry</button>
+</div></div>
+
+<div class="box"><b>Nayi Entry</b>
+<select id="type"><option>Cutting</option><option>Overlock</option><option>Stock</option></select>
+<input id="worker" placeholder="Naam: Lalu Bhaiya / Sanjay Bhaiya">
+<select id="item"><option>Sweatshirt</option><option>Tshirt</option><option>V-Neck</option><option>Crop Top</option><option>Raglan</option><option>Hoodie</option><option>Polo</option><option>Trouser</option></select>
+<input id="colour" placeholder="Colour: Black / White">
+<div class="row"><input id="s" type="number" placeholder="S"><input id="m" type="number" placeholder="M"><input id="l" type="number" placeholder="L"></div>
+<div class="row"><input id="xl" type="number" placeholder="XL"><input id="xxl" type="number" placeholder="XXL"><input id="rate" type="number" placeholder="Rate"></div>
+<button onclick="addEntry()">Save Entry</button>
+<button onclick="repeatLast()" style="background:#059669">Repeat Last Entry</button>
+</div>
+
+<div class="box"><div class="total" id="grand">Total: 0 Pcs | Rs 0</div><br>
+<table><thead><tr><th>Type</th><th>Naam / Item</th><th>Pcs</th><th>Amount</th></tr></thead><tbody id="list"></tbody></table>
+<button onclick="clearAll()" style="background:#dc2626">Sab Clear Karo</button></div>
+
+<script>
+let data=JSON.parse(localStorage.getItem('ovrix')||'[]');
+const $=id=>document.getElementById(id);
+function setWorker(v){$('worker').value=v}
+function setType(v){$('type').value=v}
+function addEntry(){let pcs=['s','m','l','xl','xxl'].reduce((a,id)=>a+(+$(''+id).value||0),0);
+let rate=+$('rate').value||0;
+data.push({type:$('type').value,worker:$('worker').value,item:$('item').value,colour:$('colour').value,pcs,amount:pcs*rate});
+localStorage.setItem('ovrix',JSON.stringify(data));show()}
+function repeatLast(){if(data.length){data.push(data[data.length-1]);localStorage.setItem('ovrix',JSON.stringify(data));show()}}
+function clearAll(){if(confirm('Sab entry clear kar du?')){data=[];localStorage.removeItem('ovrix');show()}}
+function show(){$('list').innerHTML=data.map(d=>`<tr><td>${d.type}</td><td>${d.worker}<br>${d.item} ${d.colour}</td><td>${d.pcs}</td><td>Rs ${d.amount}</td></tr>`).join('');
+$('grand').innerText=`Total: ${data.reduce((a,d)=>a+d.pcs,0)} Pcs | Rs ${data.reduce((a,d)=>a+d.amount,0)}`}
+show();
+</script></body></html>
